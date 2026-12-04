@@ -84,6 +84,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_THROTTLE_RATES": {"login": "5/min"},
+    "EXCEPTION_HANDLER": "estoque.excecoes.tratar_excecao",
 }
 
 SIMPLE_JWT = {
@@ -98,3 +99,11 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
+
+# Detalhes de erros inesperados ficam apenas no log do servidor
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"vefer.api": {"handlers": ["console"], "level": "ERROR"}},
+}
