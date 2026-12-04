@@ -1,4 +1,7 @@
-"""Camada de controle: recebe a requisição, valida e chama os serviços."""
+"""Camada de controle: recebe a requisição, valida e chama os serviços.
+
+Erros de regra de negócio são tratados em estoque/excecoes.py, não aqui.
+"""
 from django.db.models import Sum
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
@@ -53,22 +56,16 @@ def nova_venda(request):
     cliente = None
     if dados.get("cliente_id"):
         cliente = get_object_or_404(Cliente, pk=dados["cliente_id"], ativo=True)
-    try:
-        venda, alertas = services.registrar_venda(
-            request.user, dados["itens"], dados["forma_pagamento"], cliente
-        )
-    except services.RegraDeNegocioError as erro:
-        return Response({"detail": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
+    venda, alertas = services.registrar_venda(
+        request.user, dados["itens"], dados["forma_pagamento"], cliente
+    )
     return Response({"venda": VendaSerializer(venda).data, "repor": alertas}, status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])
 def quitar(request, pk):
     venda = get_object_or_404(Venda, pk=pk)
-    try:
-        services.quitar_venda(venda)
-    except services.RegraDeNegocioError as erro:
-        return Response({"detail": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
+    services.quitar_venda(venda)
     return Response(VendaSerializer(venda).data)
 
 
@@ -78,11 +75,8 @@ def nova_entrada(request):
     entrada = EntradaSerializer(data=request.data)
     entrada.is_valid(raise_exception=True)
     d = entrada.validated_data
-    try:
-        obj = services.registrar_entrada(request.user, d["produto"], d["quantidade"],
-                                         d["custo_unitario"], d.get("fornecedor", ""))
-    except services.RegraDeNegocioError as erro:
-        return Response({"detail": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
+    obj = services.registrar_entrada(request.user, d["produto"], d["quantidade"],
+                                     d["custo_unitario"], d.get("fornecedor", ""))
     return Response(EntradaSerializer(obj).data, status=status.HTTP_201_CREATED)
 
 
