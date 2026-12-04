@@ -1,0 +1,26 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="linha">
+    <a routerLink="/" class="marca">Vefer Gestão</a>
+    @if (auth.autenticado()) {
+      <div class="usuario">
+        <span>Olá, {{ auth.usuario() }}</span>
+        <button class="botao botao-claro" type="button" (click)="auth.sair()">Sair</button>
+      </div>
+    }
+  </div>
+  <div class="acessibilidade" role="group" aria-label="Opções de acessibilidade">
+    <span class="rotulo">Texto: {{ acess.tamanho() }}%</span>
+    <button class="botao botao-claro" type="button" (click)="acess.diminuir()" [disabled]="!acess.podeDiminuir"
+            aria-label="Diminuir o tamanho do texto">A−</button>
+    <button class="botao botao-claro" type="button" (click)="acess.aumentar()" [disabled]="!acess.podeAumentar"
+            aria-label="Aumentar o tamanho do texto">A+</button>
+    <button class="botao botao-claro" type="button" (click)="acess.alternarContraste()"
+            [attr.aria-pressed]="acess.altoContraste()">
+      ◐ Alto contraste: {{ acess.altoContraste() ? 'ligado' : 'desligado' }}
+    </button>
+  </div>
+</header>
+<main id="conteudo" tabindex="-1">
+  <router-outlet />
+</main>
