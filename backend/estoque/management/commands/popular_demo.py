@@ -34,6 +34,26 @@ VENDAS = [
 ]
 
 
+def criar_dados_demo(usuario):
+    """Cria produtos, clientes e vendas fictícios usando as regras de negócio reais."""
+    produtos = {}
+    for nome, unidade, custo, venda, minimo, comprado in PRODUTOS:
+        p = Produto.objects.create(nome=nome, unidade=unidade, preco_custo=Decimal(custo),
+                                   preco_venda=Decimal(venda), estoque_minimo=minimo)
+        services.registrar_entrada(usuario, p, comprado, Decimal(custo), "Fornecedor Exemplo")
+        produtos[nome] = p
+
+    clientes = {
+        "Serralheria Modelo": Cliente.objects.create(nome="Serralheria Modelo", telefone="(00) 0000-0001"),
+        "Oficina Exemplo": Cliente.objects.create(nome="Oficina Exemplo", telefone="(00) 0000-0002"),
+    }
+
+    for itens, forma, cliente in VENDAS:
+        services.registrar_venda(
+            usuario, [{"produto_id": produtos[n].id, "quantidade": q} for n, q in itens],
+            forma, clientes.get(cliente))
+
+
 class Command(BaseCommand):
     help = "Popula o banco com dados fictícios de demonstração."
 
@@ -56,22 +76,7 @@ class Command(BaseCommand):
         usuario.set_password(opcoes["senha"])
         usuario.save()
 
-        produtos = {}
-        for nome, unidade, custo, venda, minimo, comprado in PRODUTOS:
-            p = Produto.objects.create(nome=nome, unidade=unidade, preco_custo=Decimal(custo),
-                                       preco_venda=Decimal(venda), estoque_minimo=minimo)
-            services.registrar_entrada(usuario, p, comprado, Decimal(custo), "Fornecedor Exemplo")
-            produtos[nome] = p
-
-        clientes = {
-            "Serralheria Modelo": Cliente.objects.create(nome="Serralheria Modelo", telefone="(00) 0000-0001"),
-            "Oficina Exemplo": Cliente.objects.create(nome="Oficina Exemplo", telefone="(00) 0000-0002"),
-        }
-
-        for itens, forma, cliente in VENDAS:
-            services.registrar_venda(
-                usuario, [{"produto_id": produtos[n].id, "quantidade": q} for n, q in itens],
-                forma, clientes.get(cliente))
+        criar_dados_demo(usuario)
 
         self.stdout.write(self.style.SUCCESS(
             f"Dados fictícios criados: {Produto.objects.count()} produtos, {Venda.objects.count()} vendas."))
