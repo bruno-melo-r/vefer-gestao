@@ -33,6 +33,7 @@ import { RelatorioMensal } from '../core/modelos';
         <a class="botao bloco alerta" routerLink="/resultados" fragment="repor"><span aria-hidden="true">⚠</span>A Repor</a>
         <a class="botao bloco" routerLink="/resultados" fragment="fiado"><span aria-hidden="true">👤</span>Fiado</a>
         <a class="botao bloco" routerLink="/resultados"><span aria-hidden="true">📊</span>Lucro do Mês</a>
+        <a class="botao bloco largo" routerLink="/estoque"><span aria-hidden="true">📦</span>Estoque e entradas</a>
       </nav>
     </section>
   `,
@@ -44,6 +45,7 @@ import { RelatorioMensal } from '../core/modelos';
     .bloco { flex-direction: column; min-height: 88px; text-decoration: none; font-size: 1rem; }
     .bloco span { font-size: 1.5rem; }
     .alerta { border-color: var(--alerta); }
+    .largo { grid-column: span 2; }
     a.botao-principal { text-decoration: none; }
   `
 })

@@ -29,6 +29,10 @@ export class ApiService {
       '/api/vendas/', { itens, forma_pagamento, cliente_id });
   }
 
+  registrarEntrada(produto: number, quantidade: number, custo_unitario: number, fornecedor: string) {
+    return this.http.post('/api/entradas/', { produto, quantidade, custo_unitario, fornecedor });
+  }
+
   relatorio(ano: number, mes: number) {
     return this.http.get<RelatorioMensal>('/api/relatorios/mensal/', { params: { ano, mes } });
   }
