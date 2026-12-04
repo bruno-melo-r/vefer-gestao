@@ -1,11 +1,12 @@
 """Camada de controle: recebe a requisição, valida e chama os serviços."""
 from django.db.models import Sum
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
-from . import services
+from . import relatorios, services
 from .models import Cliente, Produto, Venda
 from .serializers import (ClienteSerializer, EntradaSerializer, NovaVendaSerializer,
                           ProdutoSerializer, VendaSerializer)
@@ -83,3 +84,18 @@ def nova_entrada(request):
     except services.RegraDeNegocioError as erro:
         return Response({"detail": str(erro)}, status=status.HTTP_400_BAD_REQUEST)
     return Response(EntradaSerializer(obj).data, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+def relatorio_mensal(request):
+    """RF06: GET /api/relatorios/mensal/?ano=2026&mes=11 (padrão: mês atual)"""
+    hoje = timezone.localdate()
+    try:
+        ano = int(request.query_params.get("ano", hoje.year))
+        mes = int(request.query_params.get("mes", hoje.month))
+        if not 1 <= mes <= 12:
+            raise ValueError
+    except ValueError:
+        return Response({"detail": "Informe um mês entre 1 e 12 e um ano válido."},
+                        status=status.HTTP_400_BAD_REQUEST)
+    return Response(relatorios.relatorio_mensal(ano, mes))

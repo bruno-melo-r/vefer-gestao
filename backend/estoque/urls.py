@@ -11,4 +11,5 @@ urlpatterns = [
     path("vendas/", views.nova_venda, name="nova-venda"),
     path("vendas/<int:pk>/quitar/", views.quitar, name="quitar-venda"),
     path("entradas/", views.nova_entrada, name="nova-entrada"),
+    path("relatorios/mensal/", views.relatorio_mensal, name="relatorio-mensal"),
 ] + router.urls
